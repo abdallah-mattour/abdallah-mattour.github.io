@@ -19,9 +19,9 @@ export function RecruiterSummary() {
           <p className="muted">Java · Spring Boot · PostgreSQL · Redis · AWS</p>
           <ul className="tldr__list">
             <li><b>U.S. Permanent Resident</b>: no sponsorship needed. NYC metro, open to relocation.</li>
-            <li><b>2 years in production</b> at Al Shini, a retail platform (part-time, remote): 10+ microservices serving tens of thousands of requests a day.</li>
-            <li><b>Measurable impact:</b> 25% faster key endpoints, p95 under 150 ms, deploy setup from days to minutes, 40% less manual deploy work, 85% test coverage.</li>
-            <li><b>B.S. Computer Science</b>, Birzeit University, June 2026.</li>
+            <li><b>2 years in production</b> at Al Shini, a retail platform (part-time, remote): 10+ microservices handling ~50K orders a day.</li>
+            <li><b>Measurable impact:</b> p95 latency from ~500 ms to under 150 ms, manual releases replaced by automated ones, incident detection from hours to minutes, 85% test coverage.</li>
+            <li><b>B.S. Computer Science</b>, Birzeit University, July 2026. Evaluated by WES as equivalent to a U.S. bachelor’s degree.</li>
             <li><b>Projects:</b> a security audit of an adaptive learning API (SATs) and the workflow engine of a land registration system (LRMIS).</li>
           </ul>
         </div>

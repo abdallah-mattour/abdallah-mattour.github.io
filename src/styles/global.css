@@ -1,5 +1,5 @@
 /* Layout: a monitoring console for one engineer — sticky status bar, a bold hero with the photo as a running
-   "instance", a metrics strip, a live monitor, then dashboard panels (incidents, pipeline, experience, projects, stack). */
+   "instance", a metrics strip, a demo monitor, then dashboard panels (incidents, pipeline, experience, projects, stack). */
 :root {
   color-scheme: dark;
   --bg: #0b1016;
@@ -77,6 +77,9 @@ button { font: inherit; color: inherit; }
 .ok-text { color: var(--ok); }
 .accent-text { color: var(--accent); }
 .num { font-variant-numeric: tabular-nums; }
+/* Count-up: the element's text stays the real number, the animated one is painted over it */
+.num[data-counting] { position: relative; color: transparent; }
+.num[data-counting]::after { content: attr(data-counting) / ''; position: absolute; inset: 0; text-align: right; color: var(--ink); }
 
 .skip {
   position: absolute; left: 12px; top: -48px; z-index: 50;
@@ -336,10 +339,8 @@ kbd {
 .viz-blocks { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; align-items: end; }
 .viz-blocks span { height: 14px; border-radius: 2px; background: var(--data); transform-origin: bottom; transition: transform 0.5s var(--ease); transition-delay: calc(var(--i, 0) * 45ms + 120ms); }
 .viz-blocks .more { background: none; border: 1px dashed var(--data); }
-.viz-budget { position: relative; height: 10px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
-.viz-budget i { position: absolute; inset: 0 auto 0 0; background: var(--ok-soft); border-right: 2px solid var(--ok); transform-origin: left; transition: transform 0.9s var(--ease) 0.2s; }
-.viz-budget b { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--accent); }
-.viz-budget__scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); margin-top: 4px; }
+.viz-flow { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; color: var(--muted); }
+.viz-flow span { padding: 2px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); }
 .viz-bars { display: grid; gap: 5px; }
 .viz-bars div { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; font-size: 11px; color: var(--faint); }
 .viz-bars b { display: block; height: 8px; border-radius: 2px; background: var(--faint); transform-origin: left; transition: transform 0.8s var(--ease) 0.15s; }
@@ -355,12 +356,11 @@ kbd {
 /* draw-in states (only applied while off screen; see useEntrance) */
 .draw--armed .kpi { transform: translateY(18px); }
 .draw--armed .viz-blocks span { transform: scaleY(0); }
-.draw--armed .viz-budget i { transform: scaleX(0); }
-.draw--armed .viz-bars b { transform: scaleX(0); }
+.draw--armed .draw--armed .viz-bars b { transform: scaleX(0); }
 .draw--armed .viz-ring .val { stroke-dasharray: 0 999 !important; }
 .draw--armed .viz-steps span.now { transform: translateX(-8px); }
 
-/* ───────── live monitor ───────── */
+/* ───────── demo monitor ───────── */
 .monitor__grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; }
 .latency { display: grid; grid-template-rows: auto 1fr; gap: 10px; }
 .latency .chart { align-self: end; }
@@ -408,7 +408,6 @@ kbd {
 .uptime__bars { display: grid; gap: 3px; height: 46px; align-items: stretch; }
 .bar { border-radius: 2px; background: var(--data); transform-origin: bottom; transition: transform 0.5s var(--ease), opacity 0.2s; transition-delay: calc(var(--i, 0) * 14ms); }
 .bar--both { background: linear-gradient(180deg, var(--accent) 50%, var(--data) 50%); }
-.bar--prod { background: var(--accent); }
 .bar--open { background: var(--ok); }
 .bar--now { animation: blink-soft 1.6s ease-in-out infinite; }
 @keyframes blink-soft { 50% { opacity: 0.45; } }
@@ -421,7 +420,6 @@ kbd {
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; background: var(--data); }
 .legend i.bar--both { background: linear-gradient(180deg, var(--accent) 50%, var(--data) 50%); }
-.legend i.bar--prod { background: var(--accent); }
 .legend i.bar--open { background: var(--ok); }
 .events { list-style: none; padding: 0; margin-top: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .events li { border-left: 2px solid var(--line); padding-left: 12px; min-width: 0; display: grid; gap: 2px; }
@@ -513,6 +511,8 @@ kbd {
 .bullets li::marker { color: var(--faint); }
 .bullets strong { color: var(--ink); font-weight: 600; }
 .edu .chips { margin-top: 14px; }
+.edu__wes { margin-top: 6px; font-size: 14px; }
+.edu__wes a { color: var(--data); }
 .edu__note { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
 .projects__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .proj { display: grid; align-content: start; gap: 12px; }

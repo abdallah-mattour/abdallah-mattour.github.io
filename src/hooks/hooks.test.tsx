@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { LiveMonitor } from '../components/LiveMonitor'
+import { Metrics } from '../components/Metrics'
 import { UiProvider } from '../components/UiProvider'
 import { useCountUp } from './useCountUp'
 import { useEntrance } from './useEntrance'
@@ -59,7 +60,17 @@ describe('entrance animations never hide visible content', () => {
   })
 })
 
-describe('live monitor', () => {
+describe('metrics', () => {
+  it('keeps the real numbers in the page while the count-up is still at zero', () => {
+    const { container } = render(<Metrics />)
+    setVisible(false)
+    const nums = [...container.querySelectorAll('.num')]
+    expect(nums.map((n) => n.getAttribute('data-counting'))).toEqual(['0', '0', '0', '0'])
+    expect(nums.map((n) => n.textContent)).toEqual(['10', '50', '150', '85'])
+  })
+})
+
+describe('demo monitor', () => {
   it('streams new latency points and feed events while on screen, and pauses off screen', () => {
     vi.useFakeTimers()
     try {

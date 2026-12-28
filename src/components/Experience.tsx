@@ -24,6 +24,7 @@ export function Experience() {
         <p className="label faint">{education.dates}</p>
         <h3 className="card-title card-title--sm">{education.degree}</h3>
         <p className="muted">{education.school}</p>
+        <p className="edu__wes"><a href={education.equivalency.url} target="_blank" rel="noopener">{education.equivalency.text}</a></p>
         <div className="chips">{education.courses.map((c) => <span key={c} className="chip mono">{c}</span>)}</div>
         <p className="edu__note">{education.note}</p>
       </Reveal>

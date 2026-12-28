@@ -30,7 +30,7 @@ export function Stack() {
           <span className="tag mono">no skill bars, just what I ship with</span>
         </div>
         <div className="code__file mono"><span className="dot dot--warn" aria-hidden="true" />build.gradle</div>
-        <pre className="code mono">
+        <pre className="code mono" role="region" aria-label="Stack, written as a build.gradle file" tabIndex={0}>
           <span className="c">{'// what this engineer runs on'}</span>{'\n'}
           <span className="k">java</span>{' { toolchain { languageVersion = '}<span className="f">17</span>{' } }\n\n'}
           <span className="k">dependencies</span>{' {\n'}

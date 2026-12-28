@@ -68,7 +68,7 @@ export function LiveMonitor() {
   return (
     <section id="monitor" ref={ref} className="monitor" data-deep aria-labelledby="monitor-title">
       <div className="section-head">
-        <h2 id="monitor-title" className="label">Live monitor</h2>
+        <h2 id="monitor-title" className="label">Demo monitor</h2>
         <span className="tag mono">simulated replay · {live ? 'streaming' : 'paused'}</span>
       </div>
       <div className="monitor__grid">

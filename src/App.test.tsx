@@ -1,6 +1,9 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
+import { hydrateRoot } from 'react-dom/client'
 import { App } from './App'
+import { sections } from './data/profile'
 import { render as renderServer } from './entry-server'
 
 describe('portfolio app', () => {
@@ -21,6 +24,35 @@ describe('portfolio app', () => {
     expect(container.querySelector('.app')).toHaveClass('is-recruiter')
     await user.click(screen.getByRole('button', { name: 'Show the full site' }))
     expect(screen.queryByText(/Recruiter summary/i)).not.toBeInTheDocument()
+  })
+
+  it('marks exactly the sections that recruiter mode hides', () => {
+    const { container } = render(<App />)
+    sections.forEach((s) => expect(container.querySelector(`#${s.id}`)?.hasAttribute('data-deep'), s.id).toBe(Boolean(s.deep)))
+  })
+
+  it('has no link to a hidden section in recruiter mode', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    expect(container.querySelector('a[href="#incidents"]')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Recruiter mode' }))
+    const targets = [...container.querySelectorAll('a[href^="#"]')].map((a) => container.querySelector(a.getAttribute('href')!))
+    expect(targets.length).toBeGreaterThan(0)
+    targets.forEach((el) => {
+      expect(el).not.toBeNull()
+      expect(el!.closest('[data-deep]')).toBeNull()
+    })
+    expect(screen.getByRole('link', { name: 'See my experience' })).toHaveAttribute('href', '#experience')
+  })
+
+  it.each(['Go to incidents', 'Push a failing test'])('leaves recruiter mode when the palette runs "%s"', async (command) => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Recruiter mode' }))
+    await user.keyboard('/')
+    await user.type(screen.getByRole('combobox'), command)
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(container.querySelector('.app')).not.toHaveClass('is-recruiter'))
   })
 
   it('opens the command palette with Ctrl+K and runs a command', async () => {
@@ -118,11 +150,24 @@ describe('prerender', () => {
     expect(html).toContain('build.gradle')
   })
 
-  it('produces the same markup as the first browser render, so hydration matches', () => {
+  it('hydrates in the browser without a single mismatch', async () => {
     const server = renderServer()
-    const { container } = render(<App />)
-    // React marks server and client output the same way when nothing differs
-    expect(container.innerHTML.length).toBeGreaterThan(0)
-    expect(server).toContain(container.querySelector('h1')!.textContent!.slice(0, 8))
+    const container = document.createElement('div')
+    container.innerHTML = server
+    document.body.appendChild(container)
+    const before = container.innerHTML
+    const onRecoverableError = vi.fn()
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let root: ReturnType<typeof hydrateRoot>
+    await act(async () => { root = hydrateRoot(container, <StrictMode><App /></StrictMode>, { onRecoverableError }) })
+    try {
+      expect(onRecoverableError).not.toHaveBeenCalled()
+      expect(consoleError).not.toHaveBeenCalled()
+      expect(container.innerHTML).toBe(before)
+    } finally {
+      act(() => root.unmount())
+      container.remove()
+      consoleError.mockRestore()
+    }
   })
 })

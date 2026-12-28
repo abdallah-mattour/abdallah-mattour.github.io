@@ -15,7 +15,7 @@ describe('career timeline', () => {
     expect(at('2023-01')).toBe('study')
     expect(at('2024-07')).toBe('both')
     expect(at('2026-06')).toBe('both')
-    expect(at('2026-07')).toBe('prod')
+    expect(at('2026-07')).toBe('both')
     expect(at('2026-08')).toBe('open')
   })
 

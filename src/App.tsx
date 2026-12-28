@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
+import { flushSync } from 'react-dom'
 import { CareerUptime } from './components/CareerUptime'
 import { CommandPalette, type PaletteAction } from './components/CommandPalette'
 import { Contact } from './components/Contact'
@@ -16,6 +17,7 @@ import { Toasts } from './components/Toasts'
 import { TopBar } from './components/TopBar'
 import { UiProvider } from './components/UiProvider'
 import { copyText, openLink, scrollToSection } from './lib/dom'
+import type { Scenario } from './lib/pipeline'
 import { useUi } from './state/ui'
 import { profile, sections } from './data/profile'
 import { usePaletteHotkey } from './hooks/useHotkeys'
@@ -31,14 +33,17 @@ function Shell() {
   }, [setRecruiter])
 
   const actions = useMemo<PaletteAction[]>(() => {
+    // Deep sections are hidden in recruiter mode: show them before scrolling there
+    const showFullSite = () => flushSync(() => setRecruiter(false))
+    const run = (scenario: Scenario) => { showFullSite(); runPipeline(scenario) }
     const copyEmail = async () => toast((await copyText(profile.email)) ? 'Email copied' : profile.email)
     return [
       ...sections.map((s) => ({
         id: `go-${s.id}`,
-        title: `Go to ${s.id === 'monitor' ? 'live monitor' : s.label.toLowerCase()}`,
+        title: `Go to ${s.id === 'monitor' ? 'demo monitor' : s.label.toLowerCase()}`,
         group: 'Navigate' as const,
         keywords: s.id,
-        run: () => scrollToSection(s.id),
+        run: () => { if (s.deep) showFullSite(); scrollToSection(s.id) },
       })),
       { id: 'resume', title: 'Open resume (PDF)', group: 'Actions', keywords: 'cv pdf download', run: () => openLink(profile.resume) },
       { id: 'email', title: 'Copy email address', group: 'Actions', keywords: 'contact mail', hint: profile.email, run: copyEmail },
@@ -52,9 +57,9 @@ function Shell() {
         keywords: 'summary tldr hr 30 seconds',
         run: () => { setRecruiter(!recruiter); window.scrollTo({ top: 0, behavior: 'smooth' }) },
       },
-      { id: 'run', title: 'Run the pipeline', group: 'Actions', keywords: 'ci deploy build', run: () => runPipeline('ok') },
-      { id: 'fail', title: 'Push a failing test', group: 'Actions', keywords: 'ci broken red', run: () => runPipeline('test') },
-      { id: 'bad', title: 'Ship a bad release and watch the rollback', group: 'Actions', keywords: 'ci rollback incident', run: () => runPipeline('release') },
+      { id: 'run', title: 'Run the pipeline', group: 'Actions', keywords: 'ci deploy build', run: () => run('ok') },
+      { id: 'fail', title: 'Push a failing test', group: 'Actions', keywords: 'ci broken red', run: () => run('test') },
+      { id: 'bad', title: 'Ship a bad release and watch the rollback', group: 'Actions', keywords: 'ci rollback incident', run: () => run('release') },
       {
         id: 'hire',
         title: 'sudo hire abdullah',

@@ -1,3 +1,4 @@
+import * as content from './profile'
 import { incidents, incidentTypes, metrics, profile, projects, sections } from './profile'
 
 describe('content', () => {
@@ -15,6 +16,9 @@ describe('content', () => {
   it('uses relative paths for files served next to the page', () => {
     expect(profile.resume).toBe('resume.pdf')
     expect(profile.photo).toBe('photo.jpg')
+  })
+  it('makes no claim the resume no longer makes', () => {
+    expect(JSON.stringify(content)).not.toMatch(/kubernetes|25%|40%|tens of thousands|Jun(e)? 2026/i)
   })
   it('has unique section ids', () => {
     expect(new Set(sections.map((s) => s.id)).size).toBe(sections.length)

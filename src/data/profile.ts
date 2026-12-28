@@ -36,8 +36,8 @@ export const serviceInfo = [
 
 export type MetricViz =
   | { kind: 'blocks'; count: number }
-  | { kind: 'budget'; value: number; max: number }
-  | { kind: 'bars'; after: number }
+  | { kind: 'flow'; steps: string[] }
+  | { kind: 'bars'; before: string; after: string; pct: number }
   | { kind: 'ring'; pct: number }
   | { kind: 'steps'; from: string; to: string }
 
@@ -55,11 +55,11 @@ export interface Metric {
 
 export const metrics: Metric[] = [
   { id: 'services', label: 'Services shipped to production', value: 10, suffix: '+', viz: { kind: 'blocks', count: 10 } },
-  { id: 'p95', label: 'p95 latency in production', value: 150, prefix: '<', unit: 'ms', viz: { kind: 'budget', value: 140, max: 300 } },
-  { id: 'latency', label: 'Response time on key endpoints', value: 25, prefix: '−', suffix: '%', viz: { kind: 'bars', after: 75 } },
+  { id: 'orders', label: 'Orders handled per day', value: 50, prefix: '~', suffix: 'K', viz: { kind: 'flow', steps: ['order', 'return', 'account'] } },
+  { id: 'p95', label: 'p95 on order search and history', value: 150, prefix: '<', unit: 'ms', viz: { kind: 'bars', before: '~500', after: '<150', pct: 30 } },
   { id: 'coverage', label: 'Test coverage, enforced in CI', value: 85, suffix: '%', viz: { kind: 'ring', pct: 85 } },
-  { id: 'setup', label: 'New environment setup, down from days', text: 'minutes', viz: { kind: 'steps', from: 'days', to: 'minutes' } },
-  { id: 'manual', label: 'Manual deployment work', value: 40, prefix: '−', suffix: '%', viz: { kind: 'bars', after: 60 } },
+  { id: 'detection', label: 'To detect and diagnose incidents', text: 'minutes', viz: { kind: 'steps', from: 'hours', to: 'minutes' } },
+  { id: 'releases', label: 'Releases to AWS ECS Fargate', text: 'auto', viz: { kind: 'steps', from: 'manual', to: 'auto' } },
 ]
 
 export type IncidentType = 'performance' | 'reliability' | 'security' | 'data' | 'ai'
@@ -83,19 +83,19 @@ export const incidents: Incident[] = [
     id: 'INC-001',
     type: 'performance',
     title: 'The endpoint that asked the database one question per row',
-    where: 'Al Shini · order & reporting APIs',
-    result: '−25% response time',
+    where: 'Al Shini · order search & order history',
+    result: 'p95 ~500 → <150 ms',
     happened:
-      'Our order and reporting endpoints got slower as data grew. Nothing was broken, but the endpoints the business used every day were among the slowest we had.',
+      'Order search and order history got slower as data grew. Nothing was broken, but the endpoints the business used every day were among the slowest we had.',
     causeLabel: 'Root cause',
     cause:
       'I followed the SQL that JPA generated for one request. Loading a list of orders ran one query for the list, then one more for each order’s related data: the classic N+1 problem.',
     fix: [
       'Loaded related data together instead of row by row',
-      'Tuned the slowest SQL and added indexes that match how the endpoints filter and sort',
-      'Added Redis caching for read-heavy responses across two REST services',
+      'Rewrote the slowest SQL and added composite indexes that match how the endpoints filter and sort',
+      'Added Redis caching for read-heavy responses across two services',
     ],
-    impact: 'Response times on key order and reporting endpoints dropped 25%.',
+    impact: 'p95 latency on both endpoints dropped from about 500 ms to under 150 ms.',
     lesson: 'Measure before you cache. A cache on top of a bad query hides the problem until the next cache miss.',
   },
   {
@@ -103,16 +103,16 @@ export const incidents: Incident[] = [
     type: 'reliability',
     title: 'Deploys that needed a hero',
     where: 'Al Shini · delivery pipeline',
-    result: 'days → minutes',
-    happened: 'Standing up a new environment took days, and releases depended on manual steps someone had to remember.',
+    result: 'manual → automatic',
+    happened: 'Releases depended on manual steps someone had to remember.',
     causeLabel: 'Root cause',
     cause: 'Infrastructure and release steps lived in people’s heads instead of in code, so every deploy carried risk.',
     fix: [
       'GitHub Actions pipelines that run tests and a SonarQube quality gate on every change',
-      'Docker images released to AWS ECS, with rollback ready',
-      'Infrastructure described in Terraform',
+      'Docker images released to AWS ECS Fargate, with automatic rollback when a release fails',
+      'All infrastructure provisioned in Terraform',
     ],
-    impact: 'Environment setup went from days to minutes, and manual deployment work dropped 40%.',
+    impact: 'Manual releases were replaced by automated ones, and a failed release now rolls itself back.',
     lesson: 'If a deploy needs a hero, it isn’t finished. The pipeline should be the only one who remembers the steps.',
   },
   {
@@ -157,7 +157,7 @@ export const incidents: Incident[] = [
     causeLabel: 'Risk',
     cause: 'Calling a model at quiz time adds a slow, unpredictable dependency. A bad or late answer can’t be allowed to break a student’s quiz.',
     fix: [
-      'Python pipelines extracted 3,000+ questions from PDF textbooks',
+      'A Python pipeline extracts chapters from PDF textbooks, and Gemini drafts questions from them for review (3,000+ questions)',
       'Gemini integrated through Spring WebClient for new questions at quiz time',
       'Only validated questions are saved; a 10-second timeout falls back to the question bank',
     ],
@@ -197,15 +197,13 @@ export const career = {
   start: '2022-09',
   phases: [
     { from: '2022-09', to: '2024-06', state: 'study', label: 'Studying' },
-    { from: '2024-07', to: '2026-06', state: 'both', label: 'Studying + Al Shini' },
-    { from: '2026-07', to: '2026-07', state: 'prod', label: 'Al Shini' },
+    { from: '2024-07', to: '2026-07', state: 'both', label: 'Studying + Al Shini' },
     { from: '2026-08', to: '9999-12', state: 'open', label: 'Open to work' },
   ],
   events: [
     { when: 'Sep 2022', text: 'Started B.S. Computer Science at Birzeit University' },
     { when: 'Jul 2024', text: 'Joined Al Shini as a backend engineer' },
-    { when: 'Jun 2026', text: 'Graduated' },
-    { when: 'Jul 2026', text: 'Wrapped up two years at Al Shini' },
+    { when: 'Jul 2026', text: 'Graduated, and wrapped up two years at Al Shini' },
     { when: 'Now', text: 'Open to work, NYC metro area', now: true },
   ],
 } as const
@@ -215,11 +213,11 @@ export const experience = {
   org: 'Al Shini, retail platform',
   meta: 'Part-time, remote · Jul 2024 – Jul 2026',
   bullets: [
-    'Built and shipped **10+ production microservices** in Java 17, Spring Boot, and PostgreSQL, serving tens of thousands of requests a day, including a reporting service and a core API that automated order, return, and customer-account workflows.',
-    'Designed versioned REST endpoints with server-side pagination, secured with Spring Security, JWT, and OAuth2 and documented in Swagger/OpenAPI, holding **p95 latency under 150 ms**.',
-    'Cut response times **25%** on key order and reporting endpoints by removing JPA N+1 queries, tuning SQL and indexes, and adding Redis caching.',
-    'Automated deployments with GitHub Actions, SonarQube, Docker, AWS ECS, and Terraform: environment setup from **days to minutes**, **40% less** manual deployment work.',
-    'Held **85% test coverage** with JUnit 5 and Mockito, enforced by quality gates in CI; added Spring Boot Actuator and CloudWatch monitoring; worked in Agile/Scrum with Jira.',
+    'Developed and maintained **10+ Spring Boot/PostgreSQL microservices** for order, return, and customer-account workflows (**~50K orders/day**), with versioned REST APIs secured by OAuth2/JWT.',
+    'Cut **p95 latency** on order-search and order-history endpoints from **~500 ms to under 150 ms** by rewriting slow SQL queries, adding composite indexes, and introducing Redis caching across two services.',
+    'Replaced manual releases with automated GitHub Actions and Docker deployments to **AWS ECS Fargate**, with automatic rollback on failed releases and all infrastructure provisioned in **Terraform**.',
+    'Set up production monitoring and alerting with Spring Boot Actuator, centralized CloudWatch logs, and CloudWatch alarms, cutting incident detection and diagnosis time from **hours to minutes**.',
+    'Maintained **85% test coverage** with JUnit 5 and Mockito unit and integration tests, enforced by SonarQube quality gates in CI.',
   ],
   tags: ['Java 17', 'Spring Boot', 'PostgreSQL', 'Redis', 'AWS ECS', 'Terraform', 'GitHub Actions'],
 }
@@ -227,24 +225,28 @@ export const experience = {
 export const education = {
   degree: 'B.S. Computer Science',
   school: 'Birzeit University',
-  dates: 'Sep 2022 – Jun 2026',
-  courses: ['Data Structures & Algorithms', 'Object-Oriented Programming', 'Operating Systems', 'Database Systems', 'Web Services', 'Artificial Intelligence'],
+  dates: 'Sep 2022 – Jul 2026',
+  equivalency: {
+    text: 'Evaluated by WES as equivalent to a U.S. bachelor’s degree',
+    url: 'https://www.credly.com/badges/e1d58ef0-8089-4182-9a06-55adaf6ed74c/public_url',
+  },
+  courses: ['Data Structures', 'Analysis of Algorithms', 'Database Systems', 'Software Engineering', 'Software Testing & QA', 'Computer Security', 'Operating Systems', 'Web Services'],
   note: 'Worked two years in production alongside a full course load.',
 }
 
 export const projects = [
   {
     id: 'sats',
-    name: 'SATs',
+    name: 'SATs (formerly Manhaji)',
     kind: 'Adaptive learning platform',
     repo: 'https://github.com/abdallah-mattour/Manhaji',
-    repoLabel: 'abdallah-mattour/Manhaji',
-    summary: 'A Spring Boot REST API and a Flutter app for students, parents, teachers, and admins, with quizzes that adapt to each student’s mastery.',
+    repoLabel: 'SATs on GitHub',
+    summary: 'A Spring Boot REST API and a Flutter app for students, parents, teachers, and admins, with quizzes that adapt to each student’s mastery. Team of 3.',
     built: [
       'Security audit that closed three authorization holes, each with regression tests (240+ test suite)',
       'Joined-table user inheritance with a key-preserving MySQL migration',
       'Gemini question generation through Spring WebClient, with validation, a 10-second timeout, and fallback',
-      'Python pipelines that turned PDF textbooks into 3,000+ questions',
+      'A Python pipeline that extracts chapters from PDF textbooks and has Gemini draft questions for review (3,000+)',
     ],
     tags: ['Java 17', 'Spring Boot', 'Spring Security', 'JPA', 'MySQL', 'WebClient', 'Flutter'],
     stats: [
@@ -258,7 +260,7 @@ export const projects = [
     name: 'LRMIS',
     kind: 'Land registration system',
     repo: 'https://github.com/abdallah-mattour/land-registration-management-system',
-    repoLabel: 'abdallah-mattour/land-registration-management-system',
+    repoLabel: 'LRMIS on GitHub',
     summary: 'A workflow-driven, map-based platform for applicants, registrars, and surveyors, in Arabic and English. Team of 3.',
     built: [
       'The workflow engine: 12 states, server-side transition guards, and an append-only audit trail',
@@ -282,9 +284,10 @@ export const otherProjects = [
 export const stack: { comment: string; config: string; items: string[] }[] = [
   { comment: 'languages', config: 'implementation', items: ['java', 'python', 'sql', 'javascript'] },
   { comment: 'backend', config: 'implementation', items: ['spring-boot', 'spring-mvc', 'spring-data-jpa', 'spring-security', 'spring-webclient', 'fastapi'] },
+  { comment: 'frontend', config: 'implementation', items: ['react', 'typescript'] },
   { comment: 'apis & architecture', config: 'implementation', items: ['rest', 'microservices', 'rbac', 'jwt', 'oauth2', 'api-versioning', 'pagination', 'openapi'] },
   { comment: 'data', config: 'runtimeOnly', items: ['postgresql', 'mysql', 'mongodb', 'redis', 'liquibase'] },
-  { comment: 'cloud & delivery', config: 'deploy', items: ['aws:ecs,ec2,s3,iam,cloudwatch', 'docker', 'kubernetes', 'terraform', 'github-actions'] },
+  { comment: 'cloud & delivery', config: 'deploy', items: ['aws:ecs,ec2,s3,iam,cloudwatch', 'docker', 'terraform', 'github-actions'] },
   { comment: 'quality & monitoring', config: 'testImplementation', items: ['junit5', 'mockito', 'sonarqube', 'tdd', 'postman', 'spring-boot-actuator'] },
 ]
 
@@ -297,13 +300,14 @@ export const runbook = [
   { rule: 'rules-on-server', text: 'The UI can hide a button. Only the backend can refuse a request.' },
 ]
 
-export const sections = [
+/** `deep` sections carry data-deep in the markup and are hidden in recruiter mode. */
+export const sections: { id: string; label: string; deep?: boolean }[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'monitor', label: 'Live' },
-  { id: 'incidents', label: 'Incidents' },
-  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'monitor', label: 'Demo', deep: true },
+  { id: 'incidents', label: 'Incidents', deep: true },
+  { id: 'pipeline', label: 'Pipeline', deep: true },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
-  { id: 'stack', label: 'Stack' },
+  { id: 'stack', label: 'Stack', deep: true },
   { id: 'contact', label: 'Contact' },
-] as const
+]

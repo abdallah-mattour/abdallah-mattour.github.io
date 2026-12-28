@@ -34,9 +34,9 @@ flowchart LR
 | Vitest test coverage | ≥ 90% lines and statements, ≥ 80% branches |
 | Lighthouse, mobile, simulated throttling | Performance ≥ 90, Accessibility · Best Practices · SEO ≥ 95 |
 
-Last local run: **Performance 93 · Accessibility 100 · Best Practices 100 · SEO 100**, 45 tests, 96% line coverage.
+Last local run (median of 3): **Performance 98 · Accessibility 100 · Best Practices 100 · SEO 100**, 51 tests, 97% line coverage.
 
-A weekly scheduled run rebuilds the site so the build date and the career timeline stay current. Dependabot keeps npm packages and GitHub Actions up to date.
+A weekly scheduled run rebuilds the site so the build date and the career timeline stay current. Dependabot keeps npm packages and GitHub Actions up to date, with TypeScript held at 6.0 until typescript-eslint supports newer versions.
 
 ## Engineering notes
 

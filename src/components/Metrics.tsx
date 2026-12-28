@@ -13,18 +13,15 @@ function Viz({ m }: { m: Metric }) {
           <span className="more" />
         </div>
       )
-    case 'budget':
+    case 'flow':
       return (
-        <div aria-hidden="true">
-          <div className="viz-budget"><i style={{ width: `${(v.value / v.max) * 100}%` }} /><b style={{ left: '50%' }} /></div>
-          <div className="viz-budget__scale mono"><span>0</span><span>150 ms budget</span><span>{v.max}</span></div>
-        </div>
+        <div className="viz-flow mono" aria-hidden="true">{v.steps.map((s) => <span key={s}>{s}</span>)}</div>
       )
     case 'bars':
       return (
         <div className="viz-bars mono" aria-hidden="true">
-          <div><span>before</span><b style={{ width: '100%' }} /></div>
-          <div><span>after</span><b className="after" style={{ width: `${v.after}%` }} /></div>
+          <div><span>{v.before}</span><b style={{ width: '100%' }} /></div>
+          <div><span>{v.after}</span><b className="after" style={{ width: `${v.pct}%` }} /></div>
         </div>
       )
     case 'ring': {
@@ -52,7 +49,8 @@ function Tile({ m, phase, index }: { m: Metric; phase: EntrancePhase; index: num
         {m.text ?? (
           <>
             {m.prefix}
-            <span className="num">{n}</span>
+            {/* The text is always the real number; the count-up is only drawn over it (see .num in the CSS) */}
+            <span className="num" data-counting={n === m.value ? undefined : n}>{m.value}</span>
             {m.suffix}
             {m.unit && <small> {m.unit}</small>}
           </>
@@ -65,7 +63,8 @@ function Tile({ m, phase, index }: { m: Metric; phase: EntrancePhase; index: num
 
 export function Metrics() {
   const ref = useRef<HTMLDivElement>(null)
-  const phase = useEntrance(ref, 0.25)
+  // Threshold 0: a tile that is even partly on screen never sits at zero
+  const phase = useEntrance(ref, 0)
   return (
     <section className="metrics" aria-labelledby="metrics-title">
       <div className="section-head">

@@ -1,6 +1,7 @@
 import { facts, profile } from '../data/profile'
 import { FileIcon, GitHubIcon, LinkedInIcon } from './Icons'
 import { scrollToSection } from '../lib/dom'
+import { useUi } from '../state/ui'
 
 function InstanceCard() {
   return (
@@ -12,7 +13,7 @@ function InstanceCard() {
       <div className="instance__media">
         <picture>
           <source srcSet={profile.photo.replace(/\.jpg$/, '.webp')} type="image/webp" />
-          <img src={profile.photo} alt="Abdullah Mattour" width={512} height={512} fetchPriority="high" decoding="async" />
+          <img src={profile.photo} alt="Abdullah Mattour" width={700} height={700} fetchPriority="high" decoding="async" />
         </picture>
         <span className="instance__scan" aria-hidden="true" />
         <span className="corner corner--tl" aria-hidden="true" />
@@ -32,6 +33,9 @@ function InstanceCard() {
 }
 
 export function Hero() {
+  const { recruiter } = useUi()
+  // Incident reports are hidden in recruiter mode, so point somewhere that's on the page
+  const cta = recruiter ? { id: 'experience', label: 'See my experience' } : { id: 'incidents', label: 'Read my incident reports' }
   return (
     <section id="overview" className="hero" aria-labelledby="hero-name">
       <div className="hero__grid">
@@ -50,8 +54,8 @@ export function Hero() {
             I make <strong>slow endpoints fast</strong> and <strong>manual deploys automatic</strong>. {profile.intro}
           </p>
           <div className="cta">
-            <a className="btn btn--accent btn--lg" href="#incidents" onClick={(e) => { e.preventDefault(); scrollToSection('incidents') }}>
-              Read my incident reports
+            <a className="btn btn--accent btn--lg" href={`#${cta.id}`} onClick={(e) => { e.preventDefault(); scrollToSection(cta.id) }}>
+              {cta.label}
             </a>
             <a className="btn btn--lg" href={profile.resume} target="_blank" rel="noopener"><FileIcon />Resume</a>
             <a className="btn btn--lg btn--icon" href={profile.github} target="_blank" rel="noopener" aria-label="GitHub"><GitHubIcon /></a>

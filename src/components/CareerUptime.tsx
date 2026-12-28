@@ -6,7 +6,6 @@ import { buildMonths } from '../lib/timeline'
 const LEGEND = [
   { state: 'study', label: 'Studying, B.S. Computer Science' },
   { state: 'both', label: 'Studying + production at Al Shini' },
-  { state: 'prod', label: 'Production at Al Shini' },
   { state: 'open', label: 'Open to work' },
 ]
 
@@ -27,7 +26,7 @@ export function CareerUptime() {
         ref={ref}
         className={`uptime__bars draw draw--${phase}`}
         role="img"
-        aria-label="Timeline: studying from September 2022, studying while working in production at Al Shini from July 2024, graduated June 2026, worked until July 2026, open to work since August 2026."
+        aria-label="Timeline: studying from September 2022, studying while working in production at Al Shini from July 2024, graduated and finished at Al Shini in July 2026, open to work since August 2026."
         onMouseLeave={() => setHover(null)}
         style={{ gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))` }}
       >

@@ -94,7 +94,7 @@ export function Pipeline() {
               </button>
             ))}
           </div>
-          <pre className="log mono" aria-live="polite">
+          <pre className="log mono" role="log" aria-label="Pipeline log" tabIndex={0}>
             {snap.log.map((l, i) => (
               <span key={i} className={`log__line log__line--${l.tone}`}>{l.text}{'\n'}</span>
             ))}

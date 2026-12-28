@@ -42,7 +42,7 @@ export function TopBar() {
           <span className="mono faint">/ prod</span>
         </a>
         <nav className="nav" aria-label="Sections">
-          {sections.map((s) => (
+          {sections.filter((s) => !(recruiter && s.deep)).map((s) => (
             <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined}>
               {s.label}
             </a>
